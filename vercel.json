@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "regions": ["fra1"],
+  "rewrites": [
+    { "source": "/kartta", "destination": "/index.html" },
+    { "source": "/asetukset", "destination": "/index.html" },
+    { "source": "/paiva/:date", "destination": "/index.html" }
+  ]
+}

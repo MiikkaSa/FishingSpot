@@ -14,6 +14,20 @@ export default defineConfig({
   test: { include: ['**/*.test.ts'], exclude: ['node_modules/**', 'dist/**'] },
   plugins: [
     react(),
+    {
+      // Pelkkä `vite` ei aja Vercelin funktioita. Ilman tätä Vite tarjoilisi
+      // api/week.ts-tiedoston lähdekoodina ja kaatuisi parse-virheeseen.
+      name: 'api-dev-guard',
+      apply: 'serve',
+      configureServer(server) {
+        if (apiTarget) return;
+        server.middlewares.use('/api', (_req, res) => {
+          res.statusCode = 503;
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.end(JSON.stringify({ error: 'Backend ei ole käynnissä. Käynnistä koko pino komennolla vercel dev.' }));
+        });
+      },
+    },
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['apple-touch-icon.png'],

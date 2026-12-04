@@ -36,8 +36,8 @@ export async function GET(request: Request): Promise<Response> {
     headers: { 'User-Agent': userAgent, Accept: 'application/json' },
   });
 
-  if (!metRes.ok) {
-    return json({ error: `MET Norway vastasi ${metRes.status}.` }, 502);
+  if (!metRes) {
+    return json({ error: `MET Norway vastasi ${metRes}.` }, 502);
   }
 
   const met = (await metRes.json()) as MetCompact;
