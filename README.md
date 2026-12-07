@@ -79,8 +79,18 @@ Pisteytys on `shared/scoring/`-kansiossa, ja se on puhdas, testattu funktio ilma
 
 `/api/week?species=kuha` palauttaa arvion halutulle lajille (oletus `yleinen`). Käyrien arvot ovat alustavia: säädä niitä kokemusten mukaan ja aja `npm test`.
 
+## Perustelut (Claude)
+
+`GET /api/day?lat=&lon=&date=VVVV-KK-PP&species=` palauttaa päivän yhteenvedon ja jokaisen aikaikkunan perustelun.
+
+1. Ensin katsotaan Neonin välimuisti. Avain muuttuu vain, kun päivän ikkunat tai niiden pisteet muuttuvat, joten uusi sääennuste ei aina vaadi uutta Claude-kutsua.
+2. Muuten kysytään Claudelta (`claude-haiku-5-5`, strukturoitu JSON-tuloste). Claude saa vain pisteytyksen tulokset ja säätiedot, ja sitä kielletään keksimästä muuta.
+3. Jos avainta ei ole, päiväkatto (`CLAUDE_DAILY_LIMIT`) on täynnä tai Claude epäonnistuu, palautetaan sääntöpohjainen perustelu. Päivänäkymä toimii siis aina.
+
+Prompti ja tulosteen skeema: `api/_lib/explain.ts`. Taulut `explanation_cache` ja `usage_daily` luodaan automaattisesti (`api/_lib/db.ts`).
+
 ## Seuraavaksi
 
-- `/api/day` ja Clauden perustelut, välimuisti Neoniin
 - Paikkamerkintöjen lisäys, muokkaus, vienti ja tuonti
+- Tuntisään näkymän uudistus
 - Lajivalinta käyttöliittymään (V2)
