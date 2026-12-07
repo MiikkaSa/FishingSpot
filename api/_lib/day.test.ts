@@ -38,7 +38,15 @@ const goodReply = (input: { aikaikkunat: Array<{ startHour: number; endHour: num
 });
 
 function deps(over: Partial<DayDeps> = {}): DayDeps {
-  return { userAgent: 'FishingSpot/test t@example.com', claude: null, model: 'test-model', store: null, dailyLimit: 10, ...over };
+  return {
+    userAgent: 'FishingSpot/test t@example.com',
+    claude: null,
+    model: 'test-model',
+    store: null,
+    dailyLimit: 10,
+    rateLimit: { store: null, perHour: 60, salt: 'test' },
+    ...over,
+  };
 }
 
 beforeEach(() => {
@@ -121,6 +129,18 @@ describe('GET /api/day', () => {
     const { client } = fakeClaude(goodReply, 'max_tokens');
     const { body } = await call(URL_OK, deps({ claude: client }));
     expect(body.source).toBe('rules');
+  });
+
+  it('palauttaa 429, kun IP-osoitteen tuntiraja ylittyy', async () => {
+    const counts = new Map<string, number>();
+    const rateStore = { hit: async (bucket: string) => counts.set(bucket, (counts.get(bucket) ?? 0) + 1).get(bucket)! };
+    const d = deps({ rateLimit: { store: rateStore, perHour: 2, salt: 'test' } });
+    const req = () => handleDay(new Request(URL_OK, { headers: { 'x-forwarded-for': '203.0.113.7' } }), d);
+    expect((await req()).status).toBe(200);
+    expect((await req()).status).toBe(200);
+    const blocked = await req();
+    expect(blocked.status).toBe(429);
+    expect(Number(blocked.headers.get('Retry-After'))).toBeGreaterThan(0);
   });
 
   it('täydentää puuttuvan ikkunan perustelun säännöillä', async () => {

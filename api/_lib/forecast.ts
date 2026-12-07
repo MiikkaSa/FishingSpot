@@ -12,6 +12,7 @@ export class HttpError extends Error {
   constructor(
     readonly status: number,
     message: string,
+    readonly headers: Record<string, string> = {},
   ) {
     super(message);
   }
@@ -96,7 +97,7 @@ export function json(body: unknown, status: number, headers: Record<string, stri
 
 /** Muuntaa käsittelijän virheen JSON-vastaukseksi. */
 export function errorResponse(err: unknown): Response {
-  if (err instanceof HttpError) return json({ error: err.message }, err.status);
+  if (err instanceof HttpError) return json({ error: err.message }, err.status, err.headers);
   console.error(err);
   return json({ error: 'Palvelinvirhe.' }, 500);
 }

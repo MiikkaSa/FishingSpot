@@ -87,7 +87,9 @@ Pisteytys on `shared/scoring/`-kansiossa, ja se on puhdas, testattu funktio ilma
 2. Muuten kysytään Claudelta (`claude-haiku-5-5`, strukturoitu JSON-tuloste). Claude saa vain pisteytyksen tulokset ja säätiedot, ja sitä kielletään keksimästä muuta.
 3. Jos avainta ei ole, päiväkatto (`CLAUDE_DAILY_LIMIT`) on täynnä tai Claude epäonnistuu, palautetaan sääntöpohjainen perustelu. Päivänäkymä toimii siis aina.
 
-Prompti ja tulosteen skeema: `api/_lib/explain.ts`. Taulut `explanation_cache` ja `usage_daily` luodaan automaattisesti (`api/_lib/db.ts`).
+Prompti ja tulosteen skeema: `api/_lib/explain.ts`. Taulut `explanation_cache`, `usage_daily` ja `rate_limit` luodaan automaattisesti (`api/_lib/db.ts`).
+
+**Pyyntörajoitus:** `/api/day` sallii yhdestä IP-osoitteesta `RATE_LIMIT_PER_HOUR` pyyntöä tunnissa (oletus 60), ylitys palauttaa 429. IP-osoitteesta tallennetaan vain suolattu tiiviste. Ilman tietokantaa rajoitus ei ole käytössä.
 
 ## Seuraavaksi
 
