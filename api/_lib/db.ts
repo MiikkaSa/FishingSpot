@@ -25,6 +25,12 @@ function ensureSchema(db: Sql): Promise<void> {
         created_at  timestamptz NOT NULL DEFAULT now()
       )`;
     await db`
+      CREATE TABLE IF NOT EXISTS rate_limit (
+        bucket      text PRIMARY KEY,
+        count       integer NOT NULL DEFAULT 0,
+        expires_at  timestamptz NOT NULL
+      )`;
+    await db`
       CREATE TABLE IF NOT EXISTS usage_daily (
         day           date PRIMARY KEY,
         claude_calls  integer NOT NULL DEFAULT 0
@@ -34,6 +40,31 @@ function ensureSchema(db: Sql): Promise<void> {
     throw err;
   });
   return schemaReady;
+}
+
+export interface RateLimitStore {
+  /** Kasvattaa ämpärin laskuria ja palauttaa uuden arvon. Ämpäri vanhenee `ttlSeconds` sekunnin päästä. */
+  hit(bucket: string, ttlSeconds: number): Promise<number>;
+}
+
+/** Palauttaa Neon-pohjaisen pyyntölaskurin tai null, jos tietokantaa ei ole määritetty. */
+export function neonRateLimitStore(): RateLimitStore | null {
+  const db = getSql();
+  if (!db) return null;
+  return {
+    async hit(bucket, ttlSeconds) {
+      await ensureSchema(db);
+      const rows = (await db`
+        INSERT INTO rate_limit (bucket, count, expires_at)
+        VALUES (${bucket}, 1, now() + make_interval(secs => ${ttlSeconds}))
+        ON CONFLICT (bucket) DO UPDATE SET count = rate_limit.count + 1
+        RETURNING count`) as Array<{ count: number }>;
+      const count = rows[0]?.count ?? 0;
+      // Siivotaan vanhentuneet ämpärit, kun uusi ämpäri aloitetaan.
+      if (count === 1) await db`DELETE FROM rate_limit WHERE expires_at < now()`;
+      return count;
+    },
+  };
 }
 
 export interface ExplanationStore {
