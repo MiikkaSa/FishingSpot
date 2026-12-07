@@ -52,10 +52,10 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
           {
-            // Viimeisin sää näkyy myös ilman verkkoa (ETV-03)
-            urlPattern: ({ url }) => url.pathname.startsWith('/api/week'),
+            // Viimeisin sää ja perustelut näkyvät myös ilman verkkoa (ETV-03)
+            urlPattern: ({ url }) => url.pathname.startsWith('/api/week') || url.pathname.startsWith('/api/day'),
             handler: 'NetworkFirst',
-            options: { cacheName: 'api-week', expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 } },
+            options: { cacheName: 'api', expiration: { maxEntries: 60, maxAgeSeconds: 60 * 60 * 24 } },
           },
         ],
       },

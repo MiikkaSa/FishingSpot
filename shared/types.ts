@@ -87,3 +87,21 @@ export interface WeekResponse {
   days: DaySummary[];
   hours: ScoredHour[];
 }
+
+/** Yhden aikaikkunan perustelu. */
+export interface WindowReason {
+  startHour: number;
+  endHour: number;
+  reason: string;
+}
+
+/** GET /api/day -vastaus: päivän perustelut. */
+export interface DayExplanation {
+  date: string;
+  species: SpeciesId;
+  /** "claude" = Clauden kirjoittama, "rules" = sääntöpohjainen varaperustelu */
+  source: 'claude' | 'rules';
+  /** Yhden lauseen yhteenveto päivästä */
+  summary: string;
+  windows: WindowReason[];
+}
