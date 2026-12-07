@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { WeekResponse } from '../../shared/types';
 import { GET } from '../week';
 
 const metBody = {
@@ -32,6 +33,11 @@ describe('GET /api/week', () => {
     expect(res.status).toBe(400);
   });
 
+  it('hylkää tuntemattoman lajin', async () => {
+    const res = await GET(new Request('https://x.test/api/week?lat=61.17&lon=28.77&species=lahna'));
+    expect(res.status).toBe(400);
+  });
+
   it('vaatii MET_USER_AGENT-muuttujan', async () => {
     vi.stubEnv('MET_USER_AGENT', '');
     const res = await GET(new Request('https://x.test/api/week?lat=61.17&lon=28.77'));
@@ -50,8 +56,14 @@ describe('GET /api/week', () => {
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toContain('lat=61.15&lon=28.75');
     expect((init.headers as Record<string, string>)['User-Agent']).toBe('FishingSpot/0.1 test@example.com');
-    const body = (await res.json()) as { days: Array<{ date: string; minTempC: number }> };
+    const body = (await res.json()) as WeekResponse;
+    expect(body.species).toBe('yleinen');
+    expect(body.threshold).toBe(70);
     expect(body.days[0]).toMatchObject({ date: '2026-12-03', minTempC: -2 });
+    expect(body.days[0].windows.length).toBeGreaterThan(0);
+    expect(body.days[0].score).toBeGreaterThan(0);
+    expect(body.hours[0].score).toBeGreaterThan(0);
+    expect(body.days[0].sunrise).toMatch(/^2026-12-03T/);
   });
 
   it('palauttaa 502, jos MET Norway ei vastaa', async () => {

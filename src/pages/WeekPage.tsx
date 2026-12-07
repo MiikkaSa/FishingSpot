@@ -3,7 +3,7 @@ import { InstallHint } from '../components/InstallHint';
 import { ChevronDownIcon } from '../components/Icons';
 import { useSavedLocation } from '../hooks/useSavedLocation';
 import { useWeek } from '../hooks/useWeek';
-import { dayMonth, decimal, symbolText, temp, time, weekdayShort } from '../lib/format';
+import { dayMonth, decimal, hourRange, symbolText, temp, time, weekdayShort } from '../lib/format';
 
 /** Päivät, joiden ennuste on epävarmempi (TV-11): 5.–7. päivä. */
 const UNCERTAIN_FROM_INDEX = 4;
@@ -11,6 +11,10 @@ const UNCERTAIN_FROM_INDEX = 4;
 export function WeekPage() {
   const { location, requestGps, gpsError, locating } = useSavedLocation();
   const week = useWeek(location);
+
+  // Viikon paras päivä korostetaan, jos se ylittää kynnyksen.
+  const bestDay = week.data?.days.reduce((a, d) => (d.score > a.score ? d : a), week.data.days[0]);
+  const bestDayDate = bestDay && !bestDay.belowThreshold ? bestDay.date : null;
 
   return (
     <div className="page">
@@ -59,8 +63,11 @@ export function WeekPage() {
           <div className="muted small">Ennuste päivitetty klo {time(week.data.forecastUpdatedAt)} · MET Norway</div>
           {week.data.days.map((day, i) => {
             const uncertain = i >= UNCERTAIN_FROM_INDEX;
+            const bestWindow = day.windows.reduce((a, w) => (w.score > a.score ? w : a), day.windows[0]);
+            const isBestDay = day.date === bestDayDate;
+            const cls = `card day-card${isBestDay ? ' card--accent' : uncertain ? ' card--uncertain' : ''}`;
             return (
-              <Link key={day.date} to={`/paiva/${day.date}`} className={`card day-card${uncertain ? ' card--uncertain' : ''}`}>
+              <Link key={day.date} to={`/paiva/${day.date}`} className={cls}>
                 <div className="day-card__day">
                   <strong>{i === 0 ? 'Tänään' : weekdayShort(day.date)}</strong>
                   <span className="muted small">{i === 0 ? `${weekdayShort(day.date)} ${dayMonth(day.date)}` : dayMonth(day.date)}</span>
@@ -74,8 +81,14 @@ export function WeekPage() {
                   </span>
                 </div>
                 <div className="day-card__score">
-                  {/* Purentapisteet lisätään vaiheessa 1 */}
-                  <span className="pill" title="Purenta-arvio tulee vaiheessa 1">–</span>
+                  <span className={`pill${day.belowThreshold ? '' : ' pill--good'}`} aria-label={`Purentapisteet ${day.score}`}>
+                    {day.score}
+                  </span>
+                  {bestWindow && (
+                    <span className="muted small">
+                      {day.belowThreshold ? 'paras' : 'klo'} {hourRange(bestWindow.startHour, bestWindow.endHour)}
+                    </span>
+                  )}
                 </div>
               </Link>
             );

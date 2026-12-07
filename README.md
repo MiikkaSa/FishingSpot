@@ -69,8 +69,18 @@ src/
 
 Syvyystiedot eivät sovellu navigointiin, ja tämä näkyy kartan lähdemerkinnöissä.
 
-## Seuraavaksi (vaihe 1)
+## Purenta-arvio (vaihe 1)
 
-- Pisteytysfunktio ja lajiprofiilit (`/api/week` palauttaa pisteet ja aikaikkunat)
+Pisteytys on `shared/scoring/`-kansiossa, ja se on puhdas, testattu funktio ilman verkkokutsuja:
+
+- `curves.ts` – osapistefunktiot: jokainen säätekijä muunnetaan osapisteeksi 0–1. Tavanomainen sää antaa noin 0,5–0,6, vain selvästi suotuisa lähelle 1.
+- `profiles.ts` – lajiprofiilit: painot (määrittelydokumentin taulukko) ja mitä olosuhteita laji suosii.
+- `score.ts` – tuntipisteet 0–100, aikaikkunat (kynnys 70, enintään 3 päivässä) ja sääntöpohjaiset syyt.
+
+`/api/week?species=kuha` palauttaa arvion halutulle lajille (oletus `yleinen`). Käyrien arvot ovat alustavia: säädä niitä kokemusten mukaan ja aja `npm test`.
+
+## Seuraavaksi
+
 - `/api/day` ja Clauden perustelut, välimuisti Neoniin
 - Paikkamerkintöjen lisäys, muokkaus, vienti ja tuonti
+- Lajivalinta käyttöliittymään (V2)

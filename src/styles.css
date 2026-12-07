@@ -87,3 +87,16 @@ button { font: inherit; color: inherit; }
 .banner p { margin: 0; flex: 1; font-size: 14px; line-height: 1.45; }
 .skeleton { height: 72px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); }
 .error { color: var(--danger); }
+
+/* Päivänäkymä: aikaikkunat ja pisteet tunneittain */
+.section-title { margin: 0 0 8px; font-size: 15px; font-weight: 600; }
+.window-card { display: flex; flex-direction: column; gap: 6px; }
+.window-card__head { display: flex; justify-content: space-between; align-items: baseline; }
+.window-card__time { font-size: 20px; font-weight: 600; }
+.window-card p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--text); }
+.score-chart { position: relative; height: 120px; display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 2px; align-items: end; border-bottom: 1px solid var(--border-strong); }
+.score-chart__bar { background: var(--surface-2); border-radius: 2px 2px 0 0; min-height: 2px; }
+.score-chart__bar--good { background: var(--accent); }
+.score-chart__threshold { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--muted); pointer-events: none; }
+.score-chart__labels { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 2px; font-size: 11px; color: var(--muted); text-align: center; margin-top: 4px; }
+details.card summary { cursor: pointer; font-size: 15px; font-weight: 600; min-height: 28px; list-style-position: inside; }
